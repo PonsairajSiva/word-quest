@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a121d">
+<title>Word Quest</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Word Quest">
+<style>
+:root{color-scheme:dark;--bg:#0a121d;--panel:#101e2d;--line:#2a4052;--text:#f2f6fa;--muted:#94a9ba;--green:#258a60;--yellow:#b38628;--gray:#43596d;--accent:#82e3bb;--tile:min(12.6vw,54px,6.8dvh)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 50% 0,#193348 0%,#0a121d 51%);overscroll-behavior:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;background:transparent;border:0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.shell{min-height:100vh;min-height:100dvh;max-width:580px;margin:auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 1px 10px;border-bottom:1px solid #263d4f}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;transform:rotate(-5deg);flex-shrink:0}
+.logo i{border-radius:5px;background:var(--green)}.logo i:nth-child(2){background:var(--yellow)}.logo i:nth-child(3){background:var(--gray)}
+.eyebrow{font-size:9px;text-transform:uppercase;letter-spacing:.19em;color:var(--accent);font-weight:800;line-height:1.3}
+h1{font-size:23px;line-height:1.15;letter-spacing:-.035em;margin:2px 0 0;font-weight:780}
+.toolbar{display:flex;gap:5px}
+.icon{border:1px solid #334b60;background:#182c3f;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;font-size:18px;line-height:1}
+.offline{display:flex;align-items:center;justify-content:space-between;margin:9px 1px 0;color:var(--muted);font-size:11px;font-weight:650}
+.offline span:first-child{color:#8ddbb5}.dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#68d9a5;box-shadow:0 0 9px #68d9a555;margin-right:6px}
+.progress{display:flex;gap:4px;align-items:center}.progress i{height:5px;width:13px;background:#304352;border-radius:4px}.progress i.used{background:var(--accent)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:7px 0}
+#board{display:grid;grid-template-rows:repeat(6,var(--tile));grid-template-columns:repeat(5,var(--tile));gap:6px;position:relative}
+.tile{display:grid;place-items:center;font-weight:800;font-size:clamp(19px,5.1vw,29px);line-height:1;border:1.5px solid #33485d;border-radius:8px;background:#102132;box-shadow:0 2px 5px #0002;transition:background .14s,border-color .14s,transform .12s;user-select:none}
+.tile.typed{border-color:#8da6bb;background:#192f43;transform:translateY(-1px)}
+.tile.current:not(.typed){border-color:#536d81}
+.correct{background:var(--green)!important;border-color:#43ae7d!important;color:#fff}.present{background:var(--yellow)!important;border-color:#d1a84e!important;color:#fff}.absent{background:var(--gray)!important;border-color:#60798d!important;color:#edf3f9}
+.tile.reveal{animation:reveal .32s both}
+@keyframes reveal{0%{transform:rotateX(0deg) scale(.99)}45%{transform:rotateX(80deg)}100%{transform:rotateX(0) scale(1)}}
+#message{min-height:24px;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#bcd4e2;font-weight:650;max-width:90%;overflow-wrap:anywhere}
+#message.positive{color:var(--accent)}#message.warning{color:#f7c46a}
+#keyboard{display:flex;flex-direction:column;gap:6px;padding-top:1px;user-select:none}
+.keyrow{display:flex;justify-content:center;gap:4px;width:100%}
+.key{flex:1 1 0;min-width:0;max-width:52px;height:clamp(37px,6.1dvh,52px);border-radius:7px;background:linear-gradient(#263d53,#203347);border:1px solid #3c5569;box-shadow:0 2px 0 #09121d;font-weight:780;font-size:clamp(11px,3.7vw,17px);padding:0;transition:background .15s,transform .08s}
+.key:active{transform:scale(.92)}
+.key.special{flex:1.5;max-width:76px;font-size:10px;background:#314b61}
+.key.special.back{font-size:20px}
+.bottom{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;min-height:36px}
+.new{border-radius:11px;background:#183c35;border:1px solid #367c62;color:#b1f7d3;padding:10px 16px;font-weight:800;font-size:12px;min-width:124px}
+.new:active{background:#26624c}.note{font-size:10px;color:var(--muted)}
+dialog{width:min(94vw,430px);max-height:85dvh;overflow:auto;background:#142436;color:var(--text);padding:20px;border:1px solid #456079;border-radius:21px;box-shadow:0 24px 65px #0009}
+dialog::backdrop{background:#050a11b8;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px;letter-spacing:-.035em;margin:0 28px 12px 0}
+dialog p{font-size:14px;color:#c2d2de;line-height:1.55;margin:8px 0}
+.close{position:absolute;right:12px;top:12px;width:35px;height:35px;background:#23384a;border-radius:9px;font-size:18px}
+.examples{display:flex;gap:8px;align-items:center;margin:10px 0}
+.example{width:34px;height:34px;border-radius:5px;display:grid;place-items:center;font-weight:800;border:1px solid #657991}
+.statsgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0}
+.metric{text-align:center;background:#0d1a28;border:1px solid #253b4d;border-radius:11px;padding:11px 2px}
+.metric strong{display:block;font-size:23px;color:var(--accent);letter-spacing:-.05em}
+.metric span{font-size:10px;color:var(--muted);font-weight:700}
+.chartrow{display:grid;grid-template-columns:14px 1fr;gap:6px;align-items:center;font-size:12px;margin:6px 0}
+.barwrap{background:#0d1b29;border-radius:6px;min-height:19px;overflow:hidden}
+.bar{background:#2d8d65;padding:2px 7px;text-align:right;color:white;border-radius:5px;min-width:18px;transition:width .2s}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
+.secondary{background:#243c50;padding:10px 14px;border-radius:10px;font-size:13px}
+.muted{font-size:11px;color:var(--muted)}
+@media (max-height:680px){:root{--tile:min(12.6vw,46px,6.5dvh)}.shell{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}h1{font-size:21px}.logo{width:32px;height:32px}.icon{width:34px;height:34px}.bottom{margin-top:8px}.key{height:clamp(34px,6.0dvh,45px)}#board{gap:5px}#message{min-height:22px}.offline{margin-top:7px}main{padding:5px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><div class="eyebrow">Offline word puzzle</div><h1>Word Quest</h1></div></div><div class="toolbar">
+   <button class="icon" id="helpBtn" aria-label="How to play">?</button><button class="icon" id="statsBtn" aria-label="Statistics">▥</button></div>
+  </header>
+  <div class="offline"><span><i class="dot"></i><span id="offlineLabel">PREPARING OFFLINE…</span></span><span id="attempts" class="progress" aria-label="Attempts used"></span></div>
+  <main><div id="board" role="grid" aria-label="Six attempts of five letters"></div><div id="message" role="status" aria-live="polite">Find the five-letter word.</div></main>
+  <div id="keyboard" aria-label="Game keyboard"></div>
+  <div class="bottom"><button class="new" id="newBtn">＋ New puzzle</button><span class="note">Progress saved on device</span></div>
+</div>
+<dialog id="help"><button class="close" data-close="help" aria-label="Close">×</button><h2>How to play</h2><p>Guess the hidden five-letter English word in six tries. Each guess must be in the built-in dictionary.</p>
+ <div class="examples"><span class="example correct">W</span><p>Right letter, right position.</p></div>
+ <div class="examples"><span class="example present">O</span><p>Right letter, wrong position.</p></div>
+ <div class="examples"><span class="example absent">P</span><p>Not in the word (or an extra repeated letter).</p></div>
+ <p>Play as many rounds as you want without the internet. Your unfinished puzzle and completed-round statistics stay on this device.</p><p>On iPhone: open in Safari, tap Share, then Add to Home Screen. Launch the new icon once while connected and wait for OFFLINE READY before disconnecting.</p><p class="muted">Offline dictionary: dwyl/english-words, public-domain Unlicense. Word Quest is an independent word puzzle.</p>
+ <button class="new" data-close="help">Let's play</button>
+</dialog>
+<dialog id="statsDialog"><button class="close" data-close="statsDialog" aria-label="Close">×</button><h2>Your stats</h2><div id="statsMetrics" class="statsgrid"></div><h3 style="font-size:13px;margin:10px 0">Guess distribution</h3><div id="distribution"></div><p class="muted">Only completed puzzles count.</p><button class="new" data-close="statsDialog">Continue</button></dialog>
+<dialog id="confirmNew"><button class="close" data-close="confirmNew" aria-label="Close">×</button><h2>Start another puzzle?</h2><p>Your current unfinished round will be replaced. It will not count in your stats.</p><div class="dialog-actions"><button class="secondary" data-close="confirmNew">Keep playing</button><button class="new" id="confirmBtn">New puzzle</button></div></dialog>
+<script src="words.js"></script><script src="engine.js"></script><script src="game.js"></script><script src="./install.js"></script>
+</body>
+</html>
